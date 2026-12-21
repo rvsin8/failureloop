@@ -1,5 +1,9 @@
 # The Failureloop Film Room
 
+![Saved synthetic frame shown twice, with matches, extra predictions and a missed label marked side by side](original-frame.jpg)
+
+*Annotated contact sheet generated from the retained PNG and decision records. This is not a browser screenshot.*
+
 Compare a saved baseline and its comparator on the same frame while keeping both the bounding boxes and the actual evaluation decision visible. The comparison is the point: on the original bottle-and-cup fixture, A matches one object, reports two extras, and misses one label; B matches two. One source scene has six transformations. This is a **synthetic smoke test**, not a basketball integration or a measured accuracy gain.
 
 ## Open it

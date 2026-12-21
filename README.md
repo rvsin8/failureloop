@@ -10,6 +10,8 @@ Turn a detector mistake into a reviewed, frozen regression suite and a portable 
 
 The hosted app uses browser IndexedDB and Canvas transformations. The included local app uses the same React interface against FastAPI, SQLite, pinned Pillow, and a separate persistent worker process. The hosted app does not run Python inference. Browser and Pillow transform pixels are not claimed to be identical; retained PNGs and their SHA-256 hashes identify the actual evidence.
 
+**Try the [offline Film Room](filmroom/README.md):** scrub the retained fixture and compare baseline vs. comparator on the same frame. The original replay renderer is written in Perl; the existing app is unchanged.
+
 ## The problem and the design choice
 
 My basketball shot tracker got me interested in a question bigger than any single detector: when a prediction goes wrong, how do I know the next change actually fixes it? FAILURELOOP is a separate workbench for that problem. It’s not integrated with the shot tracker yet.

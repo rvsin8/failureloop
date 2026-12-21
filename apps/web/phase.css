@@ -1,0 +1,67 @@
+:root{font-size:16px;--type-body:clamp(1rem,.18vw + .96rem,1.0625rem);--type-title:clamp(1.75rem,1.2vw + 1.4rem,2.5rem);--space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;--space-6:1.5rem;--space-8:2rem;--space-12:3rem;--radius-control:.5rem;--motion-fast:120ms;--motion-ui:180ms}
+body{font-size:var(--type-body);line-height:1.5}.app{font-size:1rem}
+.app p,.app .hypothesis-note p,.app .callout-next p,.app .review-detail p,.app .configuration-card p,.app .export-main>p{font-size:1rem;line-height:1.6;max-width:70ch}
+.app h1,.app h2{font-size:var(--type-title)}.app h3,.app h4{font-size:1.125rem;line-height:1.35}
+.app button,.app a.button,.app input,.app select{min-height:44px}.app .button{font-size:1rem;line-height:1.35;white-space:normal}
+.app .icon-button,.image-navigation button,.evidence-zoom button{min-width:44px;min-height:44px}
+.app .eyebrow,.app .section-label,.app .nav-label,.app .brand-sub,.app .version,.app .page-footer{display:none}
+.app .mono,.app .mini-tag,.app .hash-line,.app .small,.app small,.app .tag,.app .context-strip,.app .table-panel td,.app .table-panel th{font-size:.875rem;line-height:1.5;overflow-wrap:anywhere}
+.app .file-title strong{font-size:1rem}.app .file-title small,.app .viewer-header small{font-size:.875rem}
+.app .finding-kind,.app .finding p,.app .metric-title small,.app .mini-metric span{font-size:.875rem;line-height:1.5;letter-spacing:0}
+.app .evidence-tools button,.app .evidence-truth span,.app .evidence-foot>span,.app .lens-controls,.app .evidence-zoom button,.app .evidence-hint{font-size:.875rem;line-height:1.4}
+.app .evidence-foot{flex-wrap:wrap;gap:.75rem}.app .evidence-hint{padding-top:.25rem}.app .evidence-zoom{margin-left:auto}
+.app .table-coordinate{font-size:.75rem}.app .inspect-primary{flex-wrap:wrap}.app .inspect-primary>.example-caption{display:block;font-size:.875rem;line-height:1.5;max-width:45ch}
+.app .sidebar-bottom p,.app .sidebar-bottom button{font-size:.875rem;line-height:1.6}.app .nav-item{font-size:1rem}
+.app[data-section=inspect] .page-heading,.app[data-section=inspect] .context-strip{display:none}
+.storage-recovery,.offline-support{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;padding:1rem;border:1px solid var(--primary);border-radius:.5rem;margin-bottom:1rem;background:var(--surface);font-size:1rem}
+.storage-recovery p{margin:.25rem 0 0}.storage-recovery>div:last-child{display:flex;gap:.5rem;flex-wrap:wrap}.offline-support button{border:1px solid currentColor;border-radius:.5rem;background:transparent;padding:.5rem .75rem;min-height:44px}
+.connection-note{padding:.75rem 1rem;border-left:2px solid var(--primary);margin-bottom:1rem}
+.empty-workspace{padding:clamp(1.5rem,5vw,4rem);border:1px solid var(--line);border-radius:.75rem;background:var(--surface)}.empty-workspace h2{margin-top:1.25rem}.empty-workspace>div{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.5rem}
+.light-table[data-opening=active]{animation:evidence-registration 640ms cubic-bezier(.16,1,.3,1) both;transform-origin:50% 55%}
+@keyframes evidence-registration{from{transform:translateY(7px) scale(.988);opacity:.65}to{transform:translateY(0) scale(1);opacity:1}}
+@media(max-width:700px){.app .inspect-primary{padding:.75rem}.app .inspect-primary>.example-caption{font-size:.875rem;flex:1 1 100%}.app .inspect-primary .primary{margin-left:0;width:100%}.app .evidence-foot{gap:.5rem}.app .evidence-tools{padding:.375rem .5rem;gap:.25rem}.app .evidence-modes button{padding-inline:.625rem}.app .evidence-truth{padding-inline:.375rem}.app .light-table{height:clamp(240px,34dvh,390px)}.app .sidebar{height:calc(68px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}.app .sidebar nav{height:64px}.app .nav-item{min-width:0;font-size:.75rem;line-height:1.3}.app .workspace{padding-bottom:calc(92px + env(safe-area-inset-bottom))}.app .viewer-header{padding:.5rem .75rem}.app .file-title strong{max-width:145px;font-size:.875rem}.storage-recovery{padding:.75rem}.app .settings,.app .configuration-card input,.app .field-label input{font-size:1rem}}
+@media(prefers-reduced-motion:reduce){.light-table[data-opening=active]{animation:none}html{scroll-behavior:auto}}
+
+@media(max-width:700px){.app .evidence-hint{display:none}.app .workspace{padding-top:calc(52px + env(safe-area-inset-top,0px))}.app .sidebar .brand{top:env(safe-area-inset-top,0px)}.app .top-right{top:calc(2px + env(safe-area-inset-top,0px))}}
+
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.loading button{min-height:44px;padding:.75rem 1rem;font-size:1rem}.app input:not([type=range]):not([type=checkbox]),.app select,.app textarea{border-color:var(--muted)}
+
+.workspace-library{margin-block:24px}.workspace-library>p{max-width:65ch}.saved-workspace-list{list-style:none;padding:0;margin:16px 0}.saved-workspace-list li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}.saved-workspace-list p{margin:4px 0;overflow-wrap:anywhere}.saved-workspace-list strong{overflow-wrap:anywhere}.workspace-library nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.workspace-library input{min-height:44px;font-size:1rem}@media(max-width:600px){.saved-workspace-list li{align-items:flex-start;flex-direction:column}.saved-workspace-list button{width:100%}}
+
+/* Corrections from production browser audits; preserve the evidence-table system. */
+:root{--muted:#566159}
+.app .brand,.app .text-button,.app .evidence-modes button{min-width:44px;min-height:44px}
+.app .code-block button{min-width:44px;min-height:44px}
+.app .table-panel .tag{font-size:.875rem!important;line-height:1.5;letter-spacing:0;text-transform:none}
+.app .table-panel:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.app .variant small{white-space:normal}
+.app .context-strip{flex-wrap:wrap;gap:.5rem}
+
+.app .configuration-card .button{min-width:44px;min-height:44px;flex-shrink:0}
+@media(max-width:700px){.app .top-right>.icon-button:last-child{display:inline-flex}}
+
+.app .findings .panel-title h2{font-size:1.125rem;line-height:1.35}
+
+/* Native photo decoding/compositing; the canvas carries only exact-coordinate overlays. */
+.light-table .evidence-photo{position:absolute;inset:0;max-width:none;transform-origin:50% 50%;pointer-events:none;user-select:none}
+.light-table canvas{position:relative}
+
+/* Mobile review keeps the judged pixels ahead of repeated context. */
+@media(max-width:700px){
+ .app[data-section=review] .page-heading{height:0;min-height:0;margin:0;padding:0}
+ .app[data-section=review] .page-heading>div{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+ .app[data-section=review] .page-heading>button,.app[data-section=review] .context-strip{display:none}
+ .app[data-section=review] .review-toolbar{gap:.5rem;margin-bottom:.75rem}
+ .app[data-section=review] .review-toolbar h2{font-size:clamp(1.125rem,.5vw + 1rem,1.25rem)}
+ .app[data-section=review] .review-toolbar>div:first-child{flex:1;min-width:0}
+ .app[data-section=review] .toolbar-actions:has(button:disabled){display:none}
+ .app[data-section=review] .variant-list{padding:.5rem;gap:.5rem}
+ .app[data-section=review] .variant{display:grid;grid-template-columns:32px minmax(0,1fr) 14px;align-items:center;gap:.4rem;flex:0 0 132px;min-width:0;min-height:64px;padding:.4rem;text-align:left}
+ .app[data-section=review] .variant img{width:32px;height:44px;margin:0;object-fit:cover}
+ .app[data-section=review] .variant small{display:none}
+ .app[data-section=review] .variant strong{font-size:.875rem;line-height:1.3}
+ .app[data-section=review] .review-viewer .evidence-canvas{height:clamp(210px,29dvh,280px);min-height:0;justify-content:center;align-items:center}
+ .app[data-section=review] .review-viewer .evidence-canvas canvas{height:100%;width:auto!important;max-width:100%;object-fit:contain}
+}
+
+@media(max-width:700px){.app[data-section=review] .review-viewer .panel-title{padding:.75rem;gap:.5rem}.app[data-section=review] .review-viewer .panel-title h3{margin:0}.app[data-section=review] .review-detail{padding:.75rem;gap:.5rem}.app[data-section=review] .review-detail p{margin:0;line-height:1.4}.app[data-section=review] .review-detail small{line-height:1.4}.app[data-section=review] .review-buttons{margin-top:.5rem}}

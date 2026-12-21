@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {IDBFactory} from 'fake-indexeddb';
+import {createWorkspaceStore,WorkspaceStorageError} from '../apps/web/browser-store.ts';
+test('current edits and prior frozen snapshots survive later revisions',async()=>{const factory=new IDBFactory(),store=createWorkspaceStore(()=>factory,'history');const locked={review:'approved',revision:2};await store.save(locked,{id:'suite-1',state:locked});await store.save({review:'pending',revision:3});assert.deepEqual(await store.read(),{review:'pending',revision:3});assert.deepEqual(await store.read('suite:suite-1'),locked);await store.close();});
+test('failed atomic saves retain the last durable version',async()=>{const factory=new IDBFactory(),store=createWorkspaceStore(()=>factory,'atomic');await store.save({value:'retained'});await assert.rejects(store.save({bad:()=>null}),WorkspaceStorageError);assert.deepEqual(await store.read(),{value:'retained'});await store.close();});
+test('storage denial is recoverable rather than a permanently rejected connection',async()=>{const factory=new IDBFactory();let denied=true;const store=createWorkspaceStore(()=>{if(denied)throw new DOMException('Denied','SecurityError');return factory;},'recovery');await assert.rejects(store.read(),WorkspaceStorageError);denied=false;await store.save({draft:'still here'});assert.deepEqual(await store.read(),{draft:'still here'});await store.close();});

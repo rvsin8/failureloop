@@ -1,0 +1,15 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import type {Detection,EvidenceImage} from '../packages/eval/engine.ts';
+import {matchImage,iou,validateBox,metrics,evaluate} from '../packages/eval/engine.ts';
+const truth:Detection[]=[{id:'g1',category_name:'bottle',bbox:[10,10,20,40]},{id:'g2',category_name:'cup',bbox:[50,10,20,20]}];
+const a:Detection[]=[{id:'p1',category_name:'bottle',bbox:[10,10,20,40],score:.9},{id:'p2',category_name:'bottle',bbox:[10,10,20,40],score:.8},{id:'p3',category_name:'bottle',bbox:[50,10,20,20],score:.7}];
+test('FL01 fixture A: exact counts and rates',()=>{const r=matchImage(truth,a);assert.deepEqual([r.tp,r.fp,r.fn,r.precision,r.recall,r.f1],[1,2,1,1/3,.5,.4]);});
+test('FL01 fixture B: perfect',()=>{const r=matchImage(truth,truth.map((t)=>({...t,score:.9})));assert.equal(r.f1,1);});
+test('empty denominators remain null',()=>assert.deepEqual(metrics(0,0,0),{tp:0,fp:0,fn:0,precision:null,recall:null,f1:null,denominators:{precision:0,recall:0,f1:0}}));
+test('empty truth and predictions',()=>{assert.equal(matchImage([],a).fp,3);assert.equal(matchImage(truth,[]).fn,2);});
+test('stable prediction ID wins equal score',()=>{const r=matchImage([truth[0]],[{...a[0],id:'z'}, {...a[0],id:'a'}]);assert.equal(r.matches[0].prediction_id,'a');});
+test('stable annotation ID wins equal IoU',()=>{const r=matchImage([{...truth[0],id:'z'},{...truth[0],id:'a'}],[a[0]]);assert.equal(r.matches[0].annotation_id,'a');});
+test('continuous area and inclusive IoU boundary',()=>{assert.equal(iou([0,0,10,10],[0,0,5,10]),.5);assert.equal(matchImage([{...truth[0],bbox:[0,0,10,10]}],[{...a[0],bbox:[0,0,5,10]}]).tp,1);});
+test('boxes reject NaN, negative, zero, overflow',()=>{for(const b of [[0,0,0,1],[0,0,11,1],[-1,0,1,1],[NaN,0,1,1]])assert.throws(()=>validateBox(b,10,10));});
+test('missing coverage cannot evaluate',()=>assert.throws(()=>evaluate([{id:'im',hash:'abc',width:100,height:100,annotations:truth,transform:'identity',root_id:'im'}] as unknown as EvidenceImage[],{},['bottle','cup']),/cover/));

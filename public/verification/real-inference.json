@@ -1,0 +1,80 @@
+{
+  "source": "Grace Hopper portrait, James S. Davis / U.S. Navy, 1984; retained Matplotlib sample photo",
+  "source_hash": "a8ca6d734765703b09728ab47fe59f473d93ae3967fc24c7c0288c3c7adb7130",
+  "configuration": {
+    "weights_hash": "dd69338a24b8d7381807e247652bdc356325bcbaf1cd3e092e00e0a1a58706bf",
+    "torch_version": "2.9.0+cpu",
+    "torchvision_version": "0.24.0+cpu",
+    "preprocessing": {
+      "adapter": "fasterrcnn_resnet50_fpn_v2",
+      "weights": "COCO_V1",
+      "input": "RGB float [0,1] CHW",
+      "min_size": 800,
+      "max_size": 1333,
+      "box_format": "continuous xywh",
+      "device": "cpu",
+      "seed": 0
+    }
+  },
+  "elapsed_seconds": 3.47270259600009,
+  "predictions": [
+    {
+      "id": "prediction-00000",
+      "category_name": "person",
+      "bbox": [
+        5.35888671875,
+        43.922977447509766,
+        505.20166015625,
+        553.038631439209
+      ],
+      "score": 0.99952232837677
+    },
+    {
+      "id": "prediction-00003",
+      "category_name": "person",
+      "bbox": [
+        0.0,
+        10.402070999145508,
+        131.9146270751953,
+        578.3068523406982
+      ],
+      "score": 0.4871845245361328
+    },
+    {
+      "id": "prediction-00005",
+      "category_name": "person",
+      "bbox": [
+        0.0,
+        54.803836822509766,
+        54.10561752319336,
+        529.9937705993652
+      ],
+      "score": 0.25354185700416565
+    },
+    {
+      "id": "prediction-00006",
+      "category_name": "person",
+      "bbox": [
+        0.4450109899044037,
+        181.89413452148438,
+        25.35558906197548,
+        413.0072326660156
+      ],
+      "score": 0.23025205731391907
+    },
+    {
+      "id": "prediction-00012",
+      "category_name": "person",
+      "bbox": [
+        6.368740081787109,
+        10.816823959350586,
+        230.55719375610352,
+        467.5923557281494
+      ],
+      "score": 0.06366074085235596
+    }
+  ],
+  "note": "Actual CPU inference. No measured accuracy claim: this photo has no independently reviewed exhaustive labels in this smoke test.",
+  "schema_version": 1,
+  "attribution_url": "https://www.history.navy.mil/content/history/nhhc/search.html?q=grace+hopper"
+}

@@ -1,0 +1,33 @@
+{
+  "verified": true,
+  "suite_hash": "84faa2cce24506262d14ef17401d952453ca8fb2115b53709d57bf760abb3247",
+  "verdict": "PASS",
+  "a": {
+    "tp": 6,
+    "fp": 12,
+    "fn": 6,
+    "precision": 0.3333333333333333,
+    "recall": 0.5,
+    "f1": 0.4,
+    "denominators": {
+      "precision": 18,
+      "recall": 12,
+      "f1": 30
+    }
+  },
+  "b": {
+    "tp": 12,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "denominators": {
+      "precision": 12,
+      "recall": 12,
+      "f1": 24
+    }
+  },
+  "verified_files": 15,
+  "origin": "synthetic_fixture"
+}

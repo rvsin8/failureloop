@@ -1,0 +1,12 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"https://failureloop.local/contracts/prediction-import/v1",
+ "title":"FAILURELOOP prediction import v1",
+ "type":"object","required":["schema_version","predictions"],
+ "properties":{
+  "schema_version":{"const":1},
+  "name":{"type":"string"},
+  "weights_hash":{"type":"string"},
+  "predictions":{"type":"object","propertyNames":{"pattern":"^[a-f0-9]{64}$"},"additionalProperties":{"type":"array","items":{"type":"object","required":["id","category_name","bbox","score"],"properties":{"id":{"type":"string","minLength":1},"category_name":{"type":"string","minLength":1},"bbox":{"type":"array","items":{"type":"number"},"minItems":4,"maxItems":4},"score":{"type":"number","minimum":0,"maximum":1}}}}}
+ }
+}

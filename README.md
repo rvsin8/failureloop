@@ -1,5 +1,7 @@
 # FAILURELOOP
 
+> **Current review:** [Film Room](https://github.com/rvsin8/failureloop/tree/ux/replay-dec21) — browser-tested, keyboard-accessible regression replay using synthetic fixture frames. Review commit `38119583`. This is a separate branch; the default source and any hosted release are not replaced.
+
 ![FAILURELOOP Inspect workspace with overlapping boxes on a public-domain Grace Hopper portrait and separate missed and extra detection findings](docs/screenshots/failureloop-v9-inspect.jpg)
 
 *The v9 Inspect workspace shows why one example is counted as both a missed detection and an extra detection. These are example detections, not benchmark results.*

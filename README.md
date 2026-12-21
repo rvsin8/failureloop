@@ -10,6 +10,14 @@ Turn a detector mistake into a reviewed, frozen regression suite and a portable 
 
 The hosted app uses browser IndexedDB and Canvas transformations. The included local app uses the same React interface against FastAPI, SQLite, pinned Pillow, and a separate persistent worker process. The hosted app does not run Python inference. Browser and Pillow transform pixels are not claimed to be identical; retained PNGs and their SHA-256 hashes identify the actual evidence.
 
+## The problem and the design choice
+
+My basketball shot tracker got me interested in a question bigger than any single detector: when a prediction goes wrong, how do I know the next change actually fixes it? FAILURELOOP is a separate workbench for that problem. It’s not integrated with the shot tracker yet.
+
+**Try it locally:** Load the bundled example, open **Inspect**, send a mismatch to **Review**, then freeze the reviewed examples and compare against a second run. This turns a visual failure into a case someone else can replay.
+
+**Inspect the evidence:** Start with the [acceptance notes](docs/acceptance.md) and [architecture](docs/architecture.md). The browser demo and localhost inference companion are different execution paths. The screenshot shows illustrative detections, not a measured accuracy gain. Source snapshot: the v9 hosted release.
+
 ## Start locally
 
 Requires Python 3.12, Node 22.18+ (or Node 24), npm, and GNU make.

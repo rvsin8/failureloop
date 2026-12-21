@@ -8,7 +8,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offs
 .skip{position:absolute;z-index:2;left:14px;top:-100px;background:#fff;color:#141414;padding:9px}
 .skip:focus{top:14px}
 .mast{padding:16px clamp(20px,5.2vw,80px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:24px}
-.mast strong{font:900 20px/1 system-ui;letter-spacing:-.1em}
+.mast strong{font:900 20px/1 system-ui;letter-spacing:-.055em}
 .mast strong span{color:var(--orange)}
 .mast-note,.eyebrow,footer,.scope b{font:700 .72rem/1.4 ui-monospace,monospace;letter-spacing:.11em}
 .mast-note,footer{color:var(--weak)}
@@ -18,7 +18,7 @@ main{padding-block:52px}
 .intro{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(220px,1fr);align-items:end;gap:30px;margin-bottom:40px}
 .eyebrow{color:var(--orange);margin:0 0 10px}
 .eyebrow span{color:#b6b299}
-h1{font-size:clamp(3.7rem,9vw,8rem);line-height:.84;letter-spacing:-.085em;font-weight:900;margin:0 0 18px}
+h1{font-size:clamp(3.7rem,9vw,8rem);line-height:.84;letter-spacing:-.042em;word-spacing:.045em;font-weight:825;margin:0 0 18px}
 .brief{max-width:35em;font-size:1.12rem;color:var(--weak);margin:0}
 .scope{border-left:3px solid var(--orange);padding:10px 0 10px 17px;max-width:340px}
 .scope b{color:var(--orange)}
@@ -77,4 +77,4 @@ details p{color:var(--weak);font-size:.9rem}
 .receipt dd{margin:0;overflow-wrap:anywhere}
 footer{display:flex;justify-content:space-between;gap:15px;padding-block:16px 28px;border-top:1px solid var(--line)}
 @media(max-width:770px){.mast-note{display:none}.intro{grid-template-columns:1fr;gap:20px}.workbench{grid-template-columns:1fr;gap:12px}.reel ol{display:flex;flex-wrap:wrap;gap:4px}.reel li{border:1px solid var(--line)}.reel h2{justify-content:flex-start;gap:12px}}
-@media(max-width:550px){main{padding-block:30px}.intro{margin-bottom:25px}.pair{grid-template-columns:1fr}.camera+.camera{border-left:0;border-top:1px solid var(--line)}.console{padding:9px}.controls{flex-wrap:wrap;justify-content:flex-end}.controls a,.controls span{padding-inline:4px}.console h2{font-size:1.33rem}}
+@media(max-width:550px){h1{font-size:clamp(2.9rem,13vw,3.6rem)}main{padding-block:30px}.intro{margin-bottom:25px}.pair{grid-template-columns:1fr}.camera+.camera{border-left:0;border-top:1px solid var(--line)}.console{padding:9px}.controls{flex-wrap:wrap;justify-content:flex-end}.controls a,.controls span{padding-inline:4px}.console h2{font-size:1.33rem}}

@@ -34,6 +34,10 @@ node filmroom/browser-test.cjs
 
 The Playwright check expects the default `filmroom/dist` output. To supply a local Chromium installation, set `CHROMIUM` to its executable path.
 
+### Browser verification
+
+Checked on headless Chrome 159 for macOS at 1440, 390, and 320 CSS pixels. Verified the bundled images, counts, keyboard skip, reel/next navigation, overlay toggling, the receipt, desktop side-by-side placement, and narrow stacked layout. No errors or external network requests occurred during the check. This does not certify every browser or assistive-technology setup.
+
 ## Design references
 
 I used the idea of stepping through a concrete state from [Roblox Studio's debugging workflow](https://create.roblox.com/docs/studio/debugging) and the idea of following an observed defect back to its saved input from [Meta's HawkEye engineering writeup](https://engineering.fb.com/2023/12/19/data-infrastructure/hawkeye-ai-debugging-meta/). The interface and renderer are original project code.

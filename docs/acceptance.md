@@ -59,3 +59,15 @@ FAILURELOOP_DATA="$scratch" PYTHONPATH=apps/api \
 Install the locked runtime and `requirements-dev.txt` first. The run creates
 only isolated synthetic records; no new model weights, benchmark footage,
 private user inputs or hosted deployment were used.
+
+## December 29, 2026 — localhost authority regression
+
+Before this fix, a local TestClient request with an untrusted Host and matching
+Origin could create a dataset (HTTP 200). The API now checks for exactly one
+loopback Host before trusting the Origin comparison. Two added API tests
+exercise untrusted and ambiguous authorities, invalid ports, null/multiple
+Origins, all supported loopback address forms, and command-line clients
+without an Origin. The rejected mutation leaves the synthetic dataset store
+empty. All 48 tests passed with the same pinned CPU API and COCO reference
+environment. The API remains a localhost-only single-user companion; this does not
+establish security for an internet-exposed deployment.

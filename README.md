@@ -12,6 +12,12 @@ Turn a detector mistake into a reviewed, frozen regression suite and a portable 
 
 The hosted app uses browser IndexedDB and Canvas transformations. The included local app uses the same React interface against FastAPI, SQLite, pinned Pillow, and a separate persistent worker process. The hosted app does not run Python inference. Browser and Pillow transform pixels are not claimed to be identical; retained PNGs and their SHA-256 hashes identify the actual evidence.
 
+### Recorded-output replay
+
+![Side-by-side Grace Hopper photograph comparison: archived detection present versus deliberately removed; one additional false negative triggers regression](docs/screenshots/recorded-output-plate.svg)
+
+The left panel uses the hash-pinned archived inference output; the right deliberately removes its only above-threshold box. Both retain the existing illustrative label and identical operating point. This is a constructed regression check, not a second model or an accuracy benchmark. Regenerate or verify with `node scripts/recorded-output-plate.mjs --check` (use the command without `--check` to regenerate).
+
 ## The problem and the design choice
 
 My basketball shot tracker got me interested in a question bigger than any single detector: when a prediction goes wrong, how do I know the next change actually fixes it? FAILURELOOP is a separate workbench for that problem. It’s not integrated with the shot tracker yet.

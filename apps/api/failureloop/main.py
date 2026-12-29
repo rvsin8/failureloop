@@ -109,9 +109,7 @@ def create_app(root=None):
 
     @app.post("/api/v1/jobs/{identifier}/cancel")
     def cancel(identifier:str):
-        current=store.job(identifier)
-        if current["status"] in {"queued","running"}:store.update_job(identifier,cancel=1,status="cancelled" if current["status"]=="queued" else "running")
-        return store.job(identifier)
+        return store.request_cancel(identifier)
 
     @app.get("/api/v1/comparisons/{identifier}/export")
     def export(identifier:str):return Response(export_bundle(store,identifier),media_type="application/zip",headers={"Content-Disposition":"attachment; filename=failureloop-evidence.zip"})

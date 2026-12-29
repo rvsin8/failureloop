@@ -2,11 +2,13 @@ import io
 import json
 import math
 import os
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 import zipfile
 from pathlib import Path
 from PIL import Image
@@ -101,6 +103,113 @@ class EvidenceWorkflow(unittest.TestCase):
         self.assertEqual(finished["result"]["b"]["micro"]["f1"],1);self.assertEqual(finished["result"]["verdict"],"PASS")
     def test_cancellation(self):
         job,_=self.enqueue();self.store.update_job(job["id"],cancel=1);process_job(self.store,self.store.claim());self.assertEqual(self.store.job(job["id"])["status"],"cancelled")
+    def test_reclaimed_worker_cannot_write_or_finish(self):
+        job,_=self.enqueue()
+        first=self.store.claim(lease_seconds=0)
+        other=Store(self.tmp.name)
+        second=other.claim()
+        self.assertGreater(second["claim_epoch"],first["claim_epoch"])
+        im=self.suite["images"][0]
+        self.assertFalse(self.store.save_result(job["id"],im["id"],im["hash"],"bad","a",[],
+                                                epoch=first["claim_epoch"],cache_key="bad"))
+        self.assertIsNone(other.cached(im["hash"],"bad"))
+        self.assertFalse(self.store.finish_claim(job["id"],first["claim_epoch"],"failed",error={"code":"STALE"}))
+        self.assertEqual(other.job(job["id"])["processed"],0)
+        self.assertEqual(other.job(job["id"])["status"],"running")
+        process_job(other,second)
+        before=other.job(job["id"])
+        process_job(self.store,first)
+        self.assertEqual(other.job(job["id"]),before)
+        self.assertEqual(before["status"],"succeeded")
+        self.assertEqual(before["processed"],14)
+        self.assertEqual(other.request_cancel(job["id"]),before)
+
+    def test_cancel_between_compare_and_finish(self):
+        job,_=self.enqueue()
+        def cancel_during_compare(*args):
+            result=compare(*args)
+            client=TestClient(create_app(self.tmp.name))
+            response=client.post('/api/v1/jobs/'+job["id"]+'/cancel')
+            self.assertEqual(response.status_code,200)
+            self.assertEqual(response.json()["cancel"],1)
+            return result
+        with patch("failureloop.worker.compare",side_effect=cancel_during_compare):
+            process_job(self.store,self.store.claim())
+        done=self.store.job(job["id"])
+        self.assertEqual(done["status"],"cancelled")
+        self.assertEqual(done["processed"],14)
+        self.assertIsNone(done["result"])
+        with self.assertRaises(ContractError):export_bundle(self.store,job["id"])
+
+    def test_cancel_before_save_prevents_late_item(self):
+        job,_=self.enqueue()
+        claimed=self.store.claim()
+        self.store.request_cancel(job["id"])
+        im=self.suite["images"][0]
+        self.assertFalse(self.store.save_result(job["id"],im["id"],im["hash"],"native","a",[],
+                                                epoch=claimed["claim_epoch"],cache_key="native"))
+        done=self.store.job(job["id"])
+        self.assertEqual(done["status"],"cancelled")
+        self.assertEqual(done["processed"],0)
+        self.assertIsNone(self.store.cached(im["hash"],"native"))
+
+    def test_incomplete_claim_cannot_report_success(self):
+        job,_=self.enqueue();claimed=self.store.claim()
+        with self.assertRaisesRegex(ContractError,"all items"):
+            self.store.finish_claim(job["id"],claimed["claim_epoch"],"succeeded",result={})
+        self.assertEqual(self.store.job(job["id"])["status"],"running")
+
+    def test_old_database_and_native_job_items_upgrade(self):
+        # Create the literal original schema; migration keeps old rows and
+        # prevents incomplete legacy native results poisoning a resumed run.
+        from failureloop.store import MIGRATION
+        with tempfile.TemporaryDirectory() as d:
+            with sqlite3.connect(Path(d)/"failureloop.sqlite3") as db:
+                db.executescript(MIGRATION)
+                db.execute("INSERT INTO jobs(id,payload,payload_hash,status,total,created) VALUES('old','{}','h','queued',1,0)")
+                db.execute("INSERT INTO job_items VALUES('old','image','cfg','a','[]')")
+            upgraded=Store(d)
+            claim=upgraded.claim()
+            self.assertEqual(claim["claim_epoch"],1)
+            self.assertEqual(upgraded.job_item("old","image","cfg","a"),[])
+            self.assertIsNone(upgraded.job_item("old","image","cfg","a",cache_key="v2"))
+            rows=[{"id":"new"}]
+            self.assertTrue(upgraded.save_result("old","image","hash","cfg","a",rows,
+                                                 epoch=1,cache_key="v2"))
+            self.assertEqual(Store(d).job_item("old","image","cfg","a",cache_key="v2"),rows)
+            self.assertEqual(upgraded.job("old")["processed"],1)
+
+    def test_detector_cache_isolated_by_class_scope(self):
+        original=self.dataset["images"][0]
+        cfg={"name":"same detector","adapter":"torchvision","weights_hash":"fake",
+             "score_threshold":.5,"iou_threshold":.5}
+        cfg["configuration_hash"]=digest(cfg)
+        cfg=self.store.put("configuration",cfg)
+        def enqueue_native(classes,tag):
+            image={**original,"annotations":[t for t in original["annotations"] if t["category_name"] in classes],
+                   "review":"approved"}
+            sh=digest({"target":tag})
+            suite=self.store.put("suite",{"suite_hash":sh,"classes":classes,"images":[image],"origin":"synthetic_fixture"})
+            return self.store.enqueue({"suite_id":suite["id"],"suite_hash":sh,
+                                       "configuration_a":cfg["id"],"configuration_b":cfg["id"]},2,tag)
+        # Legacy cache entries had no scope, so they must not be consulted.
+        with self.store.connect() as db:
+            db.execute("INSERT INTO prediction_cache VALUES(?,?,?)",(original["hash"],cfg["configuration_hash"],"[]"))
+        calls=[]
+        def simulated_detector(path,config,classes):
+            calls.append(tuple(classes))
+            self.assertTrue(path.is_file())
+            return [{**t,"id":"p-"+t["id"],"score":.9} for t in original["annotations"] if t["category_name"] in classes]
+        with patch("failureloop.detector.predict",side_effect=simulated_detector):
+            for tag,classes,count in (("one",["bottle"],1),("both",["bottle","cup"],2),("reversed",["cup","bottle"],2)):
+                job=enqueue_native(classes,tag)
+                process_job(self.store,self.store.claim())
+                done=self.store.job(job["id"])
+                self.assertEqual(done["status"],"succeeded",done)
+                self.assertEqual(done["result"]["a"]["micro"]["tp"],count)
+                self.assertEqual(done["result"]["b"]["micro"]["tp"],count)
+        self.assertEqual(calls,[("bottle",),("bottle","cup")])
+
     def test_clean_replay_and_tamper_detection(self):
         job,_=self.enqueue();process_job(self.store,self.store.claim());raw=export_bundle(self.store,job["id"])
         with tempfile.TemporaryDirectory() as d:

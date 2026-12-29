@@ -71,3 +71,30 @@ without an Origin. The rejected mutation leaves the synthetic dataset store
 empty. All 48 tests passed with the same pinned CPU API and COCO reference
 environment. The API remains a localhost-only single-user companion; this does not
 establish security for an internet-exposed deployment.
+
+## December 29, 2026 — real recorded-output pipeline check
+
+The hash-pinned Grace Hopper photograph and five actual COCO_V1 person
+predictions in the original inference receipt now pass through the real
+multipart import, review/freeze, prediction import, persisted comparison
+worker, evidence ZIP export, and independent replay without requiring
+TorchVision. At the fixed 0.50 score/IoU operating point, identical archived
+outputs produce a PASS control; deliberately deleting the one high-confidence
+detection produces REGRESSION with one additional false negative. Both bundles
+preserve their exact prediction records on replay. Six generated variants
+are explicitly rejected because no recorded inference is available for them.
+
+The one bounding box is the illustrative label already shipped in the browser
+example. The constructed deletion is a test fixture, not a second model.
+There is no new inference, independent annotation, generalization benchmark,
+or detector accuracy claim.
+
+The full Python regression suite passed all 49 tests, including the pinned
+COCO reference check. Replay only this gate (after installing the normal
+locked API requirements):
+
+```sh
+scratch=$(mktemp -d)
+FAILURELOOP_DATA="$scratch" PYTHONPATH=apps/api \
+  python -m unittest discover -s tests -p 'test_recorded_adapter.py' -v
+```

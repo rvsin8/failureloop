@@ -23,3 +23,39 @@ Actual inference: 3.4727 seconds including initial model construction, five retu
 Browser evidence replay: suite `84faa2cce24506262d14ef17401d952453ca8fb2115b53709d57bf760abb3247`, six approved images and one documented QA exclusion; A counts 6/12/6, B counts 12/0/0, F1 0.40/1.00, 15 files hash-verified. `verification/browser-replay.json` retains the observed replay output. The included `examples/fixture-evidence/` contains a separate all-approved API-generated bundle with clean-slice A counts 1/2/1 and B 2/0/0.
 
 Remaining scope: native detector configuration is API/CLI driven, browser transformations use a different renderer from Pillow, browser storage is local to each visitor, the Python service is localhost-only without multiuser authentication, no 60-original benchmark or three-developer user-value pilot has been run, and no representative performance or business-demand claim is made. There is no recorded video; the source includes written reproduction commands and actual retained inference/replay evidence.
+
+## December 29, 2026 — durable comparison regression
+
+The earlier integration and real-inference record above is unchanged. A fresh
+source checkout reproduced an expired-lease race: the first worker could mark
+a job failed after a second worker had claimed it. The queue now fences every
+item and terminal write with the claim epoch, and cancellation is transactional.
+A cancelled or incomplete comparison cannot be exported as a passed result.
+Completed results cannot be resurrected by a late cancel request.
+
+Native inference filters output by the requested class scope. Its cache now
+includes that scope as well as model configuration, so a one-class run cannot
+silently supply detections to a broader run. A version-1 database can be opened
+and migrated without deleting any job; already completed historical evidence is
+not rewritten. Stop existing API and worker processes before upgrading. Re-run
+any legacy native comparison if its cache provenance was uncertain.
+
+Six new regressions cover stale-worker rejection and resumption, cancellation
+during item writes and aggregate completion through the actual API, success
+before complete coverage, the literal v1 migration, and class-set-safe cached
+predictions (including reversed class order). The detector adapter is stubbed
+only in the cache-scope test; this is not a new real detector benchmark.
+
+Verification on Python 3.12.16, SQLite 3.55.0, Pillow 13.0.0, FastAPI 0.141.1,
+Pydantic 2.13.4 and pinned pycocotools 2.0.10: all 46 tests passed, including
+Python/TypeScript exact fixture parity and the independent COCO reference check.
+
+```sh
+scratch=$(mktemp -d)
+FAILURELOOP_DATA="$scratch" PYTHONPATH=apps/api \
+  python -m unittest discover -s tests -p 'test_*.py' -v
+```
+
+Install the locked runtime and `requirements-dev.txt` first. The run creates
+only isolated synthetic records; no new model weights, benchmark footage,
+private user inputs or hosted deployment were used.

@@ -22,9 +22,19 @@ def create_app(root=None):
     @app.middleware("http")
     async def request_metadata(request:Request,call_next):
         request.state.request_id=uuid.uuid4().hex
+        # Binding to loopback alone is not enough for browser safety: the
+        # Host header must be a loopback authority before trusting base_url.
+        # This prevents an untrusted web origin from naming the same local
+        # server through a different hostname.
+        hosts=request.headers.getlist("host")
+        match=re.fullmatch(r"(?:localhost|127\.0\.0\.1|\[::1\])(?::([0-9]{1,5}))?",
+                           hosts[0],flags=re.IGNORECASE) if len(hosts)==1 else None
+        if not match or (match[1] is not None and not 1<=int(match[1])<=65535):
+            return JSONResponse({"code":"HOST_REJECTED","message":"Use the local loopback address.","details":None,"request_id":request.state.request_id},403)
         # Browser writes must originate from this same local origin. No open CORS.
-        origin=request.headers.get("origin")
-        if request.method not in {"GET","HEAD","OPTIONS"} and origin and origin!=str(request.base_url).rstrip("/"):
+        origins=request.headers.getlist("origin")
+        origin=origins[0] if len(origins)==1 else None
+        if request.method not in {"GET","HEAD","OPTIONS"} and (len(origins)>1 or (origin is not None and origin!=str(request.base_url).rstrip("/"))):
             return JSONResponse({"code":"ORIGIN_REJECTED","message":"Cross-origin mutations are disabled.","details":None,"request_id":request.state.request_id},403)
         try:content_length=int(request.headers.get("content-length","0"))
         except ValueError:return JSONResponse({"code":"MALFORMED_REQUEST","message":"Invalid Content-Length header.","details":None,"request_id":request.state.request_id},400)

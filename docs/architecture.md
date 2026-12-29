@@ -16,4 +16,4 @@ The browser path computes comparisons synchronously after validating a bounded s
 
 The UI offers local prediction imports. The native TorchVision adapter is configured through API/CLI in v0.1.0. This keeps unavailable inference out of the hosted UI. An observed real CPU run and box overlay are included separately from the deliberately constructed contract fixture.
 
-No auth service is embedded in the Python companion. It binds to localhost, accepts same-origin browser writes, and serves no broad CORS policy. The Site itself remains owner-private. Authentication, authorization, ingress rate/body limits, and private server storage are prerequisites for exposing the Python app remotely.
+No auth service is embedded in the Python companion. It binds to localhost, rejects non-loopback or ambiguous Host headers before the origin check, accepts same-origin browser writes, and serves no broad CORS policy. The loopback Host guard is not multiuser authentication. The Site itself remains owner-private. Authentication, authorization, ingress rate/body limits, and private server storage are prerequisites for exposing the Python app remotely.

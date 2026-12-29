@@ -128,7 +128,7 @@ class EvidenceWorkflow(unittest.TestCase):
         job,_=self.enqueue()
         def cancel_during_compare(*args):
             result=compare(*args)
-            client=TestClient(create_app(self.tmp.name))
+            client=TestClient(create_app(self.tmp.name),base_url="http://localhost")
             response=client.post('/api/v1/jobs/'+job["id"]+'/cancel')
             self.assertEqual(response.status_code,200)
             self.assertEqual(response.json()["cancel"],1)
@@ -265,7 +265,7 @@ class ImportValidation(unittest.TestCase):
 class APIJourney(unittest.TestCase):
     def test_actual_api_journey(self):
         with tempfile.TemporaryDirectory() as d:
-            app=create_app(d);client=TestClient(app)
+            app=create_app(d);client=TestClient(app,base_url="http://localhost")
             response=client.post('/api/v1/demo');self.assertEqual(response.status_code,200);suite=response.json()['suite']
             for im in suite['images']:
                 if im['review']=='pending':
@@ -279,9 +279,45 @@ class APIJourney(unittest.TestCase):
             bundle=client.get('/api/v1/comparisons/'+job['id']+'/export');self.assertEqual(bundle.status_code,200);self.assertTrue(bundle.content.startswith(b'PK'))
     def test_error_contract_and_frozen_conflict(self):
         with tempfile.TemporaryDirectory() as d:
-            client=TestClient(create_app(d));r=client.get('/api/v1/jobs/nope');self.assertEqual(r.status_code,404);self.assertEqual(set(r.json()),{'code','message','details','request_id'})
+            client=TestClient(create_app(d),base_url="http://localhost");r=client.get('/api/v1/jobs/nope');self.assertEqual(r.status_code,404);self.assertEqual(set(r.json()),{'code','message','details','request_id'})
     def test_cross_origin_write_rejected(self):
         with tempfile.TemporaryDirectory() as d:
-            client=TestClient(create_app(d));r=client.post('/api/v1/demo',headers={'Origin':'https://evil.example'});self.assertEqual(r.status_code,403)
+            client=TestClient(create_app(d),base_url="http://localhost");r=client.post('/api/v1/demo',headers={'Origin':'https://evil.example'});self.assertEqual(r.status_code,403)
+
+    def test_untrusted_host_even_with_matching_origin_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            app=create_app(d)
+            client=TestClient(app,base_url="http://untrusted.example:8000")
+            for method,path,headers in (
+                ("GET","/api/v1/state",{}),
+                ("POST","/api/v1/demo",{"Origin":"http://untrusted.example:8000"}),
+                ("GET","/api/v1/health",{"Host":"localhost.untrusted.example"}),
+                ("GET","/api/v1/health",{"Host":"localhost:65536"}),
+                ("GET","/api/v1/health",{"Host":"127.0.0.1:0"}),
+                ("GET","/api/v1/health",[("Host","localhost"),("Host","untrusted.example")]),
+            ):
+                with self.subTest(method=method,path=path,headers=headers):
+                    response=client.request(method,path,headers=headers)
+                    self.assertEqual(response.status_code,403)
+                    self.assertEqual(response.json()["code"],"HOST_REJECTED")
+            self.assertEqual(app.state.store.list("dataset"),[])
+
+    def test_loopback_addresses_and_same_origin_work(self):
+        with tempfile.TemporaryDirectory() as d:
+            app=create_app(d)
+            for origin in ("http://localhost:8000","http://127.0.0.1:8000","http://[::1]:8000"):
+                with self.subTest(origin=origin):
+                    # Starlette TestClient splits IPv6 URL netloc on the
+                    # first colon. Send each authority as an explicit Host
+                    # through the ASGI transport instead.
+                    client=TestClient(app,base_url="http://localhost:8000")
+                    headers={"Host":origin.removeprefix("http://"),"Origin":origin}
+                    self.assertEqual(client.get('/api/v1/health',headers=headers).status_code,200)
+                    self.assertEqual(client.post('/api/v1/demo',headers=headers).status_code,200)
+            origin="http://localhost:8000"
+            self.assertEqual(client.post('/api/v1/demo',headers={"Origin":"null"}).status_code,403)
+            self.assertEqual(client.post('/api/v1/demo',headers=[("Origin",origin),("Origin","http://untrusted.example")]).status_code,403)
+            # Command line clients do not need to synthesize a browser Origin.
+            self.assertEqual(client.post('/api/v1/demo').status_code,200)
 
 if __name__=='__main__':unittest.main()

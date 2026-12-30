@@ -1,0 +1,3 @@
+{"case_id":"clarify-request","observation":{"choice":"ask-day"}}
+{"case_id":"sort-notes","observation":{"action":"sort-by-title","outcome":"pending"}}
+{"case_id":"find-library","observation":{"route":["entry","hall","library"]}}

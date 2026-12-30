@@ -1,6 +1,6 @@
 import '../apps/web/style.css';
 import '../apps/web/phase.css';
-import {DiagnosticListener} from '../apps/web/Diagnostics';
+import {DiagnosticListener} from '../apps/web/DiagnosticPanel';
 import localFont from 'next/font/local';
 const recursive=localFont({src:'./fonts/Recursive-Text.woff2',variable:'--font-recursive',weight:'300 1000',display:'swap',fallback:['Arial']});
 const display=localFont({src:'./fonts/Recursive-Display.woff2',variable:'--font-recursive-display',weight:'300 1000',display:'swap',preload:false,fallback:['Arial']});

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "suite_hash": "643d28b9c16296febef39c881f29fe933a429a1ea0c2e48b5a7e0ed46e5e9eb0",
+  "run_id": "candidate-v2",
+  "producer": "constructed-example",
+  "origin": "constructed",
+  "observations": {
+    "clarify-request": {
+      "choice": "ask-closing-time"
+    },
+    "sort-notes": {
+      "action": "sort-by-title",
+      "outcome": "complete"
+    },
+    "find-library": {
+      "route": [
+        "entry",
+        "library"
+      ]
+    }
+  }
+}

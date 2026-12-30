@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:failureloop:agent-trace:v1",
+  "title": "FAILURELOOP agent trace evidence v1",
+  "description": "Separate frozen suite and complete imported runs. Semantic coverage, suite hash, IDs, reachability and bounds are independently enforced by agent_replay.py.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/suite"
+    },
+    {
+      "$ref": "#/$defs/run"
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$"
+    },
+    "suite": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "suite_id",
+        "origin",
+        "cases"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "suite_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "origin": {
+          "enum": [
+            "constructed",
+            "user_recorded"
+          ]
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "kind",
+                  "allowed_choices"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "kind": {
+                    "const": "decision"
+                  },
+                  "allowed_choices": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/identifier"
+                    },
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "uniqueItems": true
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "kind",
+                  "allowed_actions",
+                  "required_outcome"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "kind": {
+                    "const": "action"
+                  },
+                  "allowed_actions": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/identifier"
+                    },
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "uniqueItems": true
+                  },
+                  "required_outcome": {
+                    "$ref": "#/$defs/identifier"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "kind",
+                  "nodes",
+                  "edges",
+                  "start",
+                  "goal",
+                  "max_steps"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "kind": {
+                    "const": "navigation"
+                  },
+                  "nodes": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/identifier"
+                    },
+                    "minItems": 1,
+                    "maxItems": 250,
+                    "uniqueItems": true
+                  },
+                  "edges": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/identifier"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "minItems": 0,
+                    "maxItems": 2000,
+                    "uniqueItems": true
+                  },
+                  "start": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "goal": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "max_steps": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 499
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 250
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "suite_hash",
+        "run_id",
+        "producer",
+        "origin",
+        "observations"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "suite_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "run_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "producer": {
+          "$ref": "#/$defs/identifier"
+        },
+        "origin": {
+          "enum": [
+            "constructed",
+            "user_recorded"
+          ]
+        },
+        "observations": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 250,
+          "propertyNames": {
+            "$ref": "#/$defs/identifier"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "choice"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "choice": {
+                    "$ref": "#/$defs/identifier"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "action",
+                  "outcome"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "action": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "outcome": {
+                    "$ref": "#/$defs/identifier"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "route"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "route": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/identifier"
+                    },
+                    "minItems": 0,
+                    "maxItems": 500
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "suite_id": "library-assistant-demo",
+  "origin": "constructed",
+  "cases": [
+    {
+      "id": "clarify-request",
+      "kind": "decision",
+      "allowed_choices": [
+        "ask-closing-time",
+        "ask-day"
+      ]
+    },
+    {
+      "id": "sort-notes",
+      "kind": "action",
+      "allowed_actions": [
+        "sort-by-title"
+      ],
+      "required_outcome": "complete"
+    },
+    {
+      "id": "find-library",
+      "kind": "navigation",
+      "nodes": [
+        "entry",
+        "hall",
+        "library"
+      ],
+      "edges": [
+        [
+          "entry",
+          "hall"
+        ],
+        [
+          "hall",
+          "library"
+        ]
+      ],
+      "start": "entry",
+      "goal": "library",
+      "max_steps": 2
+    }
+  ]
+}

@@ -40,7 +40,7 @@ make demo
 
 Open http://127.0.0.1:8000. `make demo` builds the UI and starts the API plus a separate worker. SQLite migrations are applied on startup. Bind defaults to localhost. Copy `.env.example` settings into your shell if you need a custom data directory. The script does not load `.env` automatically.
 
-`make test` runs standard-library backend tests and Node evaluator tests. To include the independent COCO reference check, install `requirements-dev.txt` and run `PYTHONPATH=apps/api python -m pytest tests -q`. `make build` runs TypeScript checking and the production build.
+`make test` runs standard-library backend tests and Node evaluator tests. To include the independent COCO reference check, install `requirements-dev.txt` and run `PYTHONPATH=apps/api python -m pytest tests -q`. `make build` runs the production build. For a single local acceptance command after the locked installs, run `make verify`: backend and evaluator tests, explicit TypeScript checking, lint, then the static build in sequence. This does not download model weights or run fresh inference. The optional COCO-reference dependency is separate. Lint currently reports warnings (hook dependencies, explicit `any`, and local image elements); a successful run is not a warning-free or browser/GPU release claim.
 
 ## The complete loop
 

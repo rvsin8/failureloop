@@ -52,6 +52,8 @@ Open http://127.0.0.1:8000. `make demo` builds the UI and starts the API plus a 
 6. Compare on the same fixed score and IoU thresholds. Inspect combined, clean, transformed, per-class, and changed-image counts.
 7. Download evidence. Extract it into a clean directory and run `python replay.py .`.
 
+The verifier requires the exact exported file-hash set, checks retained PNG coordinate dimensions and frozen class scope, compares findings against recomputed metrics, and verifies configuration operating points and declared hashes. Local API configuration content hashes are independently recomputed; browser metadata hashes are linked but not recomputed across JS/Python numeric encodings. This is consistency/integrity checking, not cryptographic authentication of an untrusted producer. For an end-to-end recorded-output check with the actual local HTTP server and separate worker (not fresh model inference), run `python scripts/live-replay-check.py`.
+
 The default policy permits no aggregate increase in false negatives or false positives. The UI also lists image-level regressions, which can exist even when aggregate counts pass. Undefined rates display as `—` and remain JSON `null`. Evaluation is at a fixed operating point, **not COCO mAP**.
 
 ## Contract fixture

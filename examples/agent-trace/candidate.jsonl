@@ -1,0 +1,3 @@
+{"case_id":"clarify-request","observation":{"choice":"ask-closing-time"}}
+{"case_id":"sort-notes","observation":{"action":"sort-by-title","outcome":"complete"}}
+{"case_id":"find-library","observation":{"route":["entry","library"]}}

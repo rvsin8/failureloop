@@ -82,3 +82,39 @@ real execution of the toy programs, not a trained-model or real-world result.
 PYTHONPATH=apps/api python examples/agent-trace/run_demo.py --export toy-run-evidence
 PYTHONPATH=apps/api python -m failureloop.agent_replay verify toy-run-evidence
 ```
+
+## Import one observation per JSONL line
+
+For existing logs, normalize each recorded episode into an inert observation,
+using the original acceptance semantics rather than substituting a simpler
+oracle. Freeze the suite independently before reading the candidate. Each line
+must contain exactly `case_id` and `observation`; the complete log must cover
+the suite once, with no duplicate, omitted or extra case, and every observation
+must match its case kind. For example:
+
+```json
+{"case_id":"safe-categorical-example","observation":{"action":"organize","outcome":"complete"}}
+```
+
+The importer refuses malformed JSON, duplicate members, non-UTF-8, oversized
+files, blank lines, symlinks and existing output paths. It validates the complete
+run with the unchanged replay engine, and emits the exact canonical suite hash
+and run hash. It does not claim the producer's labels are correct.
+
+```sh
+PYTHONPATH=apps/api python -m failureloop.agent_import \
+  examples/agent-trace/suite.json examples/agent-trace/baseline.jsonl \
+  --run-id baseline-v1 --producer constructed-example --output baseline.json
+PYTHONPATH=apps/api python -m failureloop.agent_import \
+  examples/agent-trace/suite.json examples/agent-trace/candidate.jsonl \
+  --run-id candidate-v2 --producer constructed-example --output candidate.json
+PYTHONPATH=apps/api python -m failureloop.agent_replay compare \
+  examples/agent-trace/suite.json baseline.json candidate.json --export comparison-evidence
+```
+
+When importing a continuous-position simulation outcome (such as arrival within
+a defined radius), encode it as an action/outcome case after independently
+checking that simulator's acceptance rule. Do not convert cell entry or
+recognition into arrival, or invent a discrete graph path. Regression replay
+counts per-case outcome changes; it does not replace the simulator's physical
+replay or the source study's statistical analysis.

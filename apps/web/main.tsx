@@ -8,7 +8,7 @@ import type {EvidenceImage,Detection} from '../../packages/eval/engine.ts';
 import {loadWorkspace,saveWorkspace,loadFixture,importDataset,review,freeze,prepareFixture,importPrediction,runComparison,exportBundle,download,predictionTemplate,fixturePredictions,refresh,api,makeSuite,restoreBackup,openSavedWorkspace,blank,WorkspaceStorageError} from './workspace.ts';
 import type {Workspace} from './workspace.ts';
 import {OfflineSupport} from './OfflineSupport';
-import {DiagnosticsDownload} from './Diagnostics';
+import {DiagnosticsDownload} from './DiagnosticPanel';
 import {WorkspaceLibrary} from './WorkspaceLibrary';
 import {EvidenceStage} from './EvidenceStage';
 import {LazyMotion,m,useReducedMotion} from 'motion/react';

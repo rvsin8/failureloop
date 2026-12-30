@@ -58,6 +58,44 @@ For a real browser-to-worker replay check, build the project, activate the pinne
 
 The default policy permits no aggregate increase in false negatives or false positives. The UI also lists image-level regressions, which can exist even when aggregate counts pass. Undefined rates display as `—` and remain JSON `null`. Evaluation is at a fixed operating point, **not COCO mAP**.
 
+## Agent-trace regression (offline CLI)
+
+The detector loop remains intact. A separate versioned, standard-library-only
+CLI also evaluates **imported categorical decision, action/outcome and
+abstract graph-navigation logs**, not executable agents. Freeze a suite with
+explicit allowed choices, required outcomes, or a directed graph with start,
+goal and step budget. Every baseline and candidate must reference the same
+canonical suite SHA-256 and cover exactly those case IDs. Missing observations
+are rejected rather than silently counted as passes.
+
+```bash
+PYTHONPATH=apps/api python -m failureloop.agent_replay compare \
+  examples/agent-trace/suite.json examples/agent-trace/baseline.json \
+  examples/agent-trace/candidate.json --export agent-demo-evidence
+python agent-demo-evidence/agent_replay.py verify agent-demo-evidence
+```
+
+The bundled **constructed** demo intentionally exits **1** with `REGRESSION`:
+both runs have one failing case, but the candidate improves an action while
+introducing an illegal navigation transition. The regression cannot be
+hidden by the improvement. Exit **0** means no *new* case failed (persistent
+failures may remain); exit **2** means invalid input, replay, or export.
+Export requires a new directory. The portable replay checks the exact file
+set and hashes, recomputes all findings and rejects mismatches. As with the
+detector bundle, checksums establish consistency, not authorship; use a
+trusted checkout's verifier for an evidence bundle from another party:
+
+```bash
+PYTHONPATH=apps/api python -m failureloop.agent_replay verify agent-demo-evidence
+```
+
+[Versioned JSON schema](packages/contracts/agent-trace-v1.schema.json) and
+[contract details](docs/agent-trace-regression.md). This CLI is not integrated
+with the detector's browser workspace and does not call model APIs, execute
+tools, train a navigation policy, assess free-form reasoning, or establish
+real-world agent reliability. Run IDs and provenance are supplied by the
+producer; the verifier checks their consistency, not their truth.
+
 ## Contract fixture
 
 One drawn image contains a bottle and a cup. A has one correct detection, a duplicate, and a wrong-class cup detection. Exact clean counts:

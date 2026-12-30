@@ -1,0 +1,22 @@
+{
+  "transport": "real loopback TCP",
+  "worker": "separate process",
+  "source": "archived detector receipt; not fresh model inference",
+  "candidate": "constructed omission",
+  "verdict": "REGRESSION",
+  "counts": {
+    "A": [
+      1,
+      0,
+      0
+    ],
+    "B": [
+      0,
+      0,
+      1
+    ]
+  },
+  "standalone_replay": "PASS",
+  "tampered_bundle": "REJECTED",
+  "public_photo_sha256": "a8ca6d734765703b09728ab47fe59f473d93ae3967fc24c7c0288c3c7adb7130"
+}

@@ -98,3 +98,23 @@ scratch=$(mktemp -d)
 FAILURELOOP_DATA="$scratch" PYTHONPATH=apps/api \
   python -m unittest discover -s tests -p 'test_recorded_adapter.py' -v
 ```
+
+## December 30, 2026 — standalone categorical agent trace replay
+
+Baseline source: `d3f46ffdfeb658fa449ae4c26c7fd0b47306ef33` plus this isolated review patch. Linux x86_64, Python 3.12.16, Node 24.24.0, FastAPI 0.141.1, Pydantic 2.13.4, Pillow 13.0.0, Uvicorn 0.52.1, HTTPX 0.28.1 and pinned pycocotools 2.0.10. All 75 backend tests passed, including independent COCO supported-subset agreement, original archive replay, 13 agent trace tests, and three detector runtime/weight validation tests.
+
+- New independent CLI implements a frozen suite of categorical decisions, actions with observed outcomes and graph-navigation traces. Actual execution of two tiny constructed policies produced one stable pass, one improvement, one regression and zero persistent failures, with one failure in each run. The new per-case gate rejects the regression even though aggregate counts tie. The complete portable evidence and standalone replay output are retained in `verification/agent-trace-demo-20261230/` and `verification/agent-trace-replay-20261230.json`. The expected compare and verify exit codes are 1, with `verified:true` for valid evidence. See [contract details](agent-trace-regression.md).
+- Actual existing HTTP + separate persistent worker flow passed the archived photo import/review/freeze/compare/export/standalone replay check; deliberately omitting one high-score box changed A TP/FP/FN = 1/0/0 to B = 0/0/1; corrupted bundle rejected. Receipt preserved byte-for-byte; `verification/recorded-http-replay-20261230.json` is the new observed check output, not new inference.
+- Tightened the native detector to require the full pinned weight SHA-256 and the recorded runtime/preprocessing metadata before fresh prediction; cached model reuse now checks the current metadata. No claim of GPU, model accuracy or reproduced fresh inference. A bounded 180-second isolated CPU-index installation of torch 2.9.0 and torchvision 0.24.0 timed out while downloading the 184.4 MB torch wheel (exit 124); no weights were fetched and no new detector result was invented.
+- New trace support is CLI-only and deliberately does not invoke agents or model APIs. Toy evidence is not a real-world agent benchmark, a representative detector accuracy study, or proof of reliability. The existing browser path and hosted deployment were not modified.
+
+Reproduction commands (after installing the existing locked API and optional COCO reference dependencies):
+
+```sh
+PYTHONPATH=apps/api python -m unittest discover -s tests -p 'test_*.py' -v
+python scripts/live-replay-check.py
+PYTHONPATH=apps/api python examples/agent-trace/run_demo.py --export toy-run-evidence
+PYTHONPATH=apps/api python -m failureloop.agent_replay verify toy-run-evidence
+```
+
+Observed full-test stdout/stderr SHA-256 `86c2cd2425cc546f4fe038360708776a488f9e9b6c587f476b6bdee72e77b1fc`; native replay JSON SHA-256 `75d3d70065e44d5aceec4aad40c408642d3271239d9c36f59a1f2806ddffb25e`; recorded HTTP check JSON SHA-256 `e862145a4b49fc0d90dd6c40b4ae995a56caa008b741d0ac0de581b151ff296f`.

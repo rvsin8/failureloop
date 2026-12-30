@@ -1,0 +1,9 @@
+{
+  "request": {"day": null, "closing_time": null},
+  "notes": ["gamma", "beta", "alpha"],
+  "navigation": {
+    "graph": {"entry": ["hall"], "hall": ["library"], "library": []},
+    "start": "entry",
+    "goal": "library"
+  }
+}
